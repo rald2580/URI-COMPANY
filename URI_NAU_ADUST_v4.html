@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>URI Company · NAU ADUST 봉제 진행현황</title>
+<style>
+:root {
+  --bg: #F0F2F5;
+  --panel: #FFFFFF;
+  --ink: #1A1D23;
+  --sub: #6B7280;
+  --line: #E5E7EB;
+  --ok: #16A34A;     --ok-bg: #DCFCE7;   --ok-bd: #BBF7D0;
+  --fail: #DC2626;   --fail-bg: #FEE2E2; --fail-bd: #FECACA;
+  --pend: #D97706;   --pend-bg: #FEF3C7; --pend-bd: #FDE68A;
+  --blue: #2563EB;   --blue-bg: #DBEAFE; --blue-bd: #BFDBFE;
+  --info: #0284C7;   --info-bg: #E0F2FE;
+  --aug: #7C3AED;    --aug-bg: #EDE9FE;
+  --sep: #0891B2;    --sep-bg: #CFFAFE;
+  --mono: 'SF Mono', 'JetBrains Mono', Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* HEADER */
+.hdr {
+  background: var(--ink); color: #fff;
+  padding: 22px 32px 18px;
+  display: flex; justify-content: space-between; align-items: flex-end;
+  flex-wrap: wrap; gap: 12px;
+}
+.hdr-eye { font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: #9CA3AF; font-family: var(--mono); margin-bottom: 5px; }
+.hdr h1  { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.hdr-sub { font-size: 12px; color: #9CA3AF; margin-top: 3px; }
+.hdr-right { font-family: var(--mono); font-size: 11px; color: #9CA3AF; text-align: right; line-height: 1.9; }
+
+/* CHIPS */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 32px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.chip  { display: flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 16px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; }
+.chip-ok   { background: var(--ok-bg);   color: var(--ok);   border-color: var(--ok-bd); }
+.chip-fail { background: var(--fail-bg); color: var(--fail); border-color: var(--fail-bd); }
+.chip-pend { background: var(--pend-bg); color: var(--pend); border-color: var(--pend-bd); }
+.chip-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); }
+.cdot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* WRAP */
+.wrap { max-width: 1380px; margin: 0 auto; padding: 22px 28px 60px; }
+.sec-title {
+  font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--sub); font-family: var(--mono);
+  margin-bottom: 12px; margin-top: 30px;
+  display: flex; align-items: center; gap: 10px;
+}
+.sec-title::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* ── MAIN TABLE ── */
+.tbl-wrap { overflow-x: auto; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  table-layout: fixed;   /* ← fixed layout so column widths are respected */
+}
+
+/* column widths */
+col.c-no    { width: 36px; }
+col.c-id    { width: 148px; }
+col.c-qty   { width: 68px; }
+col.c-ship  { width: 74px; }
+col.c-step  { width: 72px; }
+col.c-sep   { width: 8px; }
+
+thead th {
+  background: #F9FAFB;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase;
+  color: var(--sub);
+  padding: 9px 4px;
+  border-bottom: 2px solid var(--line);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+thead th.th-l { text-align: left; padding-left: 10px; }
+
+/* group header row */
+thead tr.grp-pre th { background: #F0FDF4; color: var(--ok); font-size: 9.5px; border-bottom: 1px solid var(--ok-bd); }
+thead tr.grp-prod th { background: #EFF6FF; color: var(--blue); font-size: 9.5px; border-bottom: 1px solid var(--blue-bd); }
+thead tr.grp-meta th { background: #F9FAFB; }
+
+/* separator column */
+th.sep-col, td.sep-col { background: #E5E7EB; width: 6px; padding: 0; }
+
+tbody tr { border-bottom: 1px solid var(--line); }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #FAFBFC; }
+
+/* accent bar via left border on first td */
+tbody tr.aug-row td:first-child { border-left: 4px solid var(--aug); }
+tbody tr.sep-row td:first-child { border-left: 4px solid var(--sep); }
+
+tbody td {
+  padding: 11px 4px;
+  text-align: center;
+  vertical-align: middle;
+  font-size: 12px;
+  overflow: hidden;
+}
+tbody td.td-l { text-align: left; padding-left: 10px; }
+
+.td-no { font-family: var(--mono); font-size: 11px; color: var(--sub); }
+.td-id { font-family: var(--mono); font-size: 11px; font-weight: 700; line-height: 1.4; }
+.td-id .brand { font-size: 9.5px; color: var(--sub); font-weight: 400; display: block; }
+.td-id .name  { font-size: 10px; color: var(--sub); font-weight: 400; display: block; margin-top: 2px; white-space: normal; line-height: 1.3; }
+.td-qty { font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+.td-ship .badge {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  padding: 3px 6px; border-radius: 8px;
+}
+.badge-aug { background: var(--aug-bg); color: var(--aug); }
+.badge-sep { background: var(--sep-bg); color: var(--sep); }
+
+/* status cell values */
+.v-ok    { color: var(--ok);   font-weight: 800; font-size: 15px; }
+.v-fail  { color: var(--fail); font-weight: 800; font-size: 13px; }
+.v-pend  { color: var(--pend); font-weight: 700; font-size: 10px; }
+.v-date  { font-family: var(--mono); font-size: 10.5px; font-weight: 700; }
+.v-date.ok   { color: var(--ok); }
+.v-date.info { color: var(--info); }
+.v-date.warn { color: var(--fail); }
+.v-date.blue { color: var(--blue); }
+.v-dash  { color: #D1D5DB; font-size: 14px; }
+
+/* ── TIMELINE TABLE ── */
+table.tl { table-layout: auto; }
+table.tl thead th { text-align: left; padding: 9px 14px; }
+.tl-id-col { width: 180px; }
+.tl-id-cell { font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 10px 14px; white-space: nowrap; }
+.tl-id-cell small { display: block; font-size: 10px; color: var(--sub); font-weight: 400; margin-top: 2px; }
+.tl-bar-cell { padding: 8px 14px; }
+.tl-wrap { position: relative; height: 34px; }
+.tl-bar {
+  position: absolute; top: 5px; height: 24px; border-radius: 5px;
+  display: flex; align-items: center; padding: 0 8px;
+  font-size: 10px; font-weight: 700; color: #fff; white-space: nowrap;
+  overflow: hidden; min-width: 6px;
+}
+.tl-pin {
+  position: absolute; top: 5px; width: 4px; height: 24px; border-radius: 2px;
+}
+.tl-pin-lbl {
+  position: absolute; top: 2px; left: 7px;
+  font-size: 10px; font-weight: 700; white-space: nowrap;
+}
+.tl-done-badge {
+  position: absolute; top: 5px; height: 24px; border-radius: 5px;
+  display: flex; align-items: center; padding: 0 10px;
+  font-size: 10px; font-weight: 700; color: #fff;
+  background: var(--ok);
+}
+.tl-scale { position: relative; height: 14px; font-size: 10px; color: var(--sub); font-family: var(--mono); }
+.tl-scale span { position: absolute; }
+
+/* legend */
+.legend { margin-top: 16px; padding: 13px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-size: 11.5px; color: var(--sub); line-height: 2; }
+.legend b { color: var(--ink); }
+
+@media (max-width: 640px) {
+  .hdr, .chips { padding-left: 16px; padding-right: 16px; }
+  .wrap { padding: 14px 10px 40px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="hdr-eye">URI Company · NAU ADUST · FW Season</div>
+    <h1>봉제 진행현황 Dashboard</h1>
+    <div class="hdr-sub">Sewing Progress Status · Bảng theo dõi tiến độ may</div>
+  </div>
+  <div class="hdr-right">
+    <div>총 5스타일 · 2,550 pcs</div>
+    <div>8월 출고 2건 · 9월 출고 3건</div>
+    <div>기준일 2026.07.14</div>
+  </div>
+</div>
+
+<div class="chips">
+  <div class="chip chip-ok"><span class="cdot"></span>사전공정 전체완료 1건 (901M)</div>
+  <div class="chip chip-fail"><span class="cdot"></span>작지·패턴·샘플 미진행 3건</div>
+  <div class="chip chip-pend"><span class="cdot"></span>봉사 미입고 2건</div>
+  <div class="chip chip-blue"><span class="cdot"></span>총 2,550 pcs 관리중</div>
+</div>
+
+<div class="wrap">
+
+  <!-- ═══════════════ MAIN STATUS TABLE ═══════════════ -->
+  <div class="sec-title">스타일별 공정 진행현황 · 투입일 순서</div>
+  <div class="tbl-wrap">
+  <table>
+    <colgroup>
+      <col class="c-no">
+      <col class="c-id">
+      <col class="c-qty">
+      <col class="c-ship">
+      <!-- 사전공정 6cols -->
+      <col class="c-step"><col class="c-step"><col class="c-step">
+      <col class="c-step"><col class="c-step"><col class="c-step">
+      <!-- sep -->
+      <col class="c-sep">
+      <!-- 생산 4cols -->
+      <col class="c-step"><col class="c-step">
+      <col class="c-step"><col class="c-step">
+    </colgroup>
+    <thead>
+      <!-- row 1: group spans -->
+      <tr class="grp-meta">
+        <th rowspan="2" class="th-l">#</th>
+        <th rowspan="2" class="th-l">Style No.</th>
+        <th rowspan="2">수량</th>
+        <th rowspan="2">출고</th>
+        <th colspan="6" style="background:#F0FDF4;color:#16A34A;border-bottom:1px solid #BBF7D0;font-size:9.5px;">── 사전 공정 Pre-production ──</th>
+        <th class="sep-col" rowspan="2"></th>
+        <th colspan="4" style="background:#EFF6FF;color:#2563EB;border-bottom:1px solid #BFDBFE;font-size:9.5px;">── 생산 Production ──</th>
+      </tr>
+      <!-- row 2: column names -->
+      <tr>
+        <th style="background:#F0FDF4;">재단전<br>입고</th>
+        <th style="background:#F0FDF4;">재단전<br>출고</th>
+        <th style="background:#F0FDF4;">작지</th>
+        <th style="background:#F0FDF4;">패턴</th>
+        <th style="background:#F0FDF4;">샘플</th>
+        <th style="background:#F0FDF4;">원부<br>자재</th>
+        <!-- sep -->
+        <th style="background:#EFF6FF;">생산<br>투입</th>
+        <th style="background:#EFF6FF;">생산<br>종료</th>
+        <th style="background:#EFF6FF;">검사</th>
+        <th style="background:#EFF6FF;">출고</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <!-- ① 1NUPNWV901M  투입 7/10  출고 8/22 -->
+      <tr class="aug-row">
+        <td class="td-no">1</td>
+        <td class="td-l td-id">
+          1NUPNWV901M
+          <span class="name">[U] Cocoon Two Tuck Pants</span>
+        </td>
+        <td class="td-qty">150</td>
+        <td class="td-ship"><span class="badge badge-aug">8/22</span></td>
+        <!-- 사전공정 -->
+        <td><span class="v-ok">✓</span></td>
+        <td><span class="v-ok">✓</span></td>
+        <td><span class="v-ok">✓</span></td>
+        <td><span class="v-ok">✓</span></td>
+        <td><span class="v-ok">✓</span></td>
+        <td><span class="v-ok">✓</span></td>
+        <td class="sep-col"></td>
+        <!-- 생산 -->
+        <td><span class="v-date ok">7/10</span></td>
+        <td><span class="v-date ok">7/15</span></td>
+        <td><span class="v-dash">—</span></td>
+        <td><span class="v-date blue">8/22</span></td>
+      </tr>
+
+      <!-- ② 1NUPAWV903M  투입 8/8   출고 8/22 -->
+      <tr class="aug-row">
+        <td class="td-no">2</td>
+        <td class="td-l td-id">
+          1NUPAWV903M
+          <span class="name">[U] Sqare Hoody Down Parka</span>
+        </td>
+        <td class="td-qty">1,000</td>
+        <td class="td-ship"><span class="badge badge-aug">8/22</span></td>
+        <!-- 사전공정 -->
+        <td><span class="v-date info">6/27</span></td>
+        <td><span class="v-date info">7/8</span></td>
+        <td><span class="v-fail">✗</span></td>
+        <td><span class="v-fail">✗</span></td>
+        <td><span class="v-fail">✗</span></td>
+        <td><span class="v-pend">봉사<br>미입고</span></td>
+        <td class="sep-col"></td>
+        <!-- 생산 -->
+        <td><span class="v-date warn">8/8</span></td>
+        <td><span class="v-dash">—</span></td>
+        <td><span class="v-dash">—</span></td>
+        <td><span class="v-date blue">8/22</span></td>
+      </tr>
+
+      <!-- ③ 1NUPAWV902M  투입 8/29  출고 9/15 -->
+      <tr class="sep-row">
+        <td class="td-no">3</td>
+        <td class="td-l td-id">
+          1NUPAWV902M
+          <span class="name">[U] Short Down Jacket</span>
+        </td>
+        <td class="td-qty">600</td>
+        <td class="td-ship"><span class="badge badge-sep">9/15</span></td>
+        <!-- 사전공정 -->
+        <td><span class="v-date info">7/8</span></td>
+        <td><span class="v-date info">7/14</span></td>
+        <td><span class="v-fail">✗</span></td>
+        <td><span class="v-fail">✗</span></td>
+        <td><span class="v-fail">✗</span></td>
+        <td><span class="v-pend">봉사<br>미입고</span></td>
+        <td class="sep-col"></td>
+        <!-- 생산 -->
+        <td><span class="v-date warn">8/29</span></td>
+        <td><span class="v-dash">—</span></td>
+        <td><span class="v-dash">—</span></td>
+        <td><span class="v-date blue">9/15</span></td>
+      </tr>
+
+      <!-- ④ 1NUPAWV905M  투입 9/5   출고 9/15 -->
+      <tr class="sep-row">
+        <td class="td-no">4</td>
+        <td class="td-l td-id">
+          1NUPAWV905M
+          <span class="name">[U] Cocoon Down Jumper</span>
+        </td>
+        <td class="td-qty">400</td>
+        <td class="td-ship"><span class="badge badge-sep">9/15</span></td>
+        <!-- 사전공정 -->
+        <td><span class="v-date info">6/24</span></td>
+        <td><span class="v-date info">7/2</span></td>
+        <td><span class="v-date info">7/8</span></td>
+        <td><span class="v-ok">✓</span></td>
+        <td><span class="v-date info">7/8</span></td>
+        <td><span class="v-ok">✓</span></td>
+        <td class="sep-col"></td>
+        <!-- 생산 -->
+        <td><span class="v-date warn">9/5</span></td>
+        <td><span class="v-dash">—</span></td>
+        <td><span class="v-dash">—</span></td>
+        <td><span class="v-date blue">9/15</span></td>
+      </tr>
+
+      <!-- ⑤ 1NUPAWV904M  투입 9/7   출고 9/15 -->
+      <tr class="sep-row">
+        <td class="td-no">5</td>
+        <td class="td-l td-id">
+          1NUPAWV904M
+          <span class="name">[U] Cocoon Down Vest</span>
+        </td>
+        <td class="td-qty">400</td>
+        <td class="td-ship"><span class="badge badge-sep">9/15</span></td>
+        <!-- 사전공정 -->
+        <td><span class="v-date info">6/24</span></td>
+        <td><span class="v-date info">7/2</span></td>
+        <td><span class="v-date info">7/8</span></td>
+        <td><span class="v-ok">✓</span></td>
+        <td><span class="v-date info">7/8</span></td>
+        <td><span class="v-ok">✓</span></td>
+        <td class="sep-col"></td>
+        <!-- 생산 -->
+        <td><span class="v-date warn">9/7</span></td>
+        <td><span class="v-dash">—</span></td>
+        <td><span class="v-dash">—</span></td>
+        <td><span class="v-date blue">9/15</span></td>
+      </tr>
+
+    </tbody>
+  </table>
+  </div>
+
+  <!-- ═══════════════ TIMELINE ═══════════════ -->
+  <div class="sec-title" style="margin-top:34px;">투입 → 출고 일정 타임라인</div>
+  <div class="tbl-wrap">
+  <table class="tl">
+    <colgroup>
+      <col style="width:190px;">
+      <col>
+    </colgroup>
+    <thead>
+      <tr>
+        <th>Style No.</th>
+        <th>
+          <!-- scale: Jul1~Oct1 = 92days -->
+          <div class="tl-scale">
+            <span style="left:0%">7월</span>
+            <span style="left:27.2%">8월</span>
+            <span style="left:54.3%">9월</span>
+            <span style="left:81.5%">10월</span>
+          </div>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <!-- 901M: 생산완료 → 출고대기 표시 -->
+      <tr>
+        <td class="tl-id-cell">
+          1NUPNWV901M
+          <small>150 pcs · 생산완료</small>
+        </td>
+        <td class="tl-bar-cell">
+          <div class="tl-wrap">
+            <!-- 생산완료 bar: 7/10~7/15 → 9.8%~15.2% -->
+            <div class="tl-done-badge" style="left:9.8%;width:5.4%;">✓ 생산완료 7/10–7/15</div>
+            <!-- 출고가능 pin: 8/22 = 52/92 = 56.5% -->
+            <div class="tl-pin" style="left:56.5%;background:var(--aug);"></div>
+            <span class="tl-pin-lbl" style="left:56.5%;color:var(--aug);">출고가능 8/22~</span>
+          </div>
+        </td>
+      </tr>
+
+      <!-- 903M: 8/8 투입 → 8/22 출고  투입=38/92=41.3%  출고=52/92=56.5% -->
+      <tr>
+        <td class="tl-id-cell">
+          1NUPAWV903M
+          <small>1,000 pcs</small>
+        </td>
+        <td class="tl-bar-cell">
+          <div class="tl-wrap">
+            <div class="tl-bar" style="left:41.3%;width:15.2%;background:var(--aug);">8/8 투입</div>
+            <div class="tl-pin" style="left:56.5%;background:var(--aug);"></div>
+            <span class="tl-pin-lbl" style="left:56.5%;color:var(--aug);">8/22 출고</span>
+          </div>
+        </td>
+      </tr>
+
+      <!-- 902M: 8/29 투입 → 9/15 출고  투입=59/92=64.1%  출고=76/92=82.6% -->
+      <tr>
+        <td class="tl-id-cell">
+          1NUPAWV902M
+          <small>600 pcs</small>
+        </td>
+        <td class="tl-bar-cell">
+          <div class="tl-wrap">
+            <div class="tl-bar" style="left:64.1%;width:18.5%;background:var(--sep);">8/29 투입</div>
+            <div class="tl-pin" style="left:82.6%;background:var(--sep);"></div>
+            <span class="tl-pin-lbl" style="left:82.6%;color:var(--sep);">9/15 출고</span>
+          </div>
+        </td>
+      </tr>
+
+      <!-- 905M: 9/5 투입 → 9/15 출고  투입=66/92=71.7%  출고=76/92=82.6% -->
+      <tr>
+        <td class="tl-id-cell">
+          1NUPAWV905M
+          <small>400 pcs</small>
+        </td>
+        <td class="tl-bar-cell">
+          <div class="tl-wrap">
+            <div class="tl-bar" style="left:71.7%;width:10.9%;background:var(--sep);">9/5 투입</div>
+            <div class="tl-pin" style="left:82.6%;background:var(--sep);"></div>
+            <span class="tl-pin-lbl" style="left:82.6%;color:var(--sep);">9/15 출고</span>
+          </div>
+        </td>
+      </tr>
+
+      <!-- 904M: 9/7 투입 → 9/15 출고  투입=68/92=73.9%  출고=76/92=82.6% -->
+      <tr>
+        <td class="tl-id-cell">
+          1NUPAWV904M
+          <small>400 pcs</small>
+        </td>
+        <td class="tl-bar-cell">
+          <div class="tl-wrap">
+            <div class="tl-bar" style="left:73.9%;width:8.7%;background:var(--sep);">9/7 투입</div>
+            <div class="tl-pin" style="left:82.6%;background:var(--sep);"></div>
+            <span class="tl-pin-lbl" style="left:82.6%;color:var(--sep);">9/15 출고</span>
+          </div>
+        </td>
+      </tr>
+
+    </tbody>
+  </table>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <b>범례</b> &nbsp;&nbsp;
+    <span style="color:var(--ok);font-weight:700;">✓ 완료</span> &nbsp;·&nbsp;
+    <span style="color:var(--fail);font-weight:700;">✗ 미진행</span> &nbsp;·&nbsp;
+    <span style="color:var(--info);font-weight:700;">날짜(파랑)</span> = 진행중/예정일 &nbsp;·&nbsp;
+    <span style="color:var(--fail);font-weight:700;">날짜(빨강)</span> = 생산투입 예정 &nbsp;·&nbsp;
+    <span style="color:var(--blue);font-weight:700;">날짜(진파랑)</span> = 출고 예정 &nbsp;·&nbsp;
+    <span style="color:var(--pend);font-weight:700;">봉사 미입고</span> = 봉제용 실 미입고<br>
+    <span style="color:var(--aug);font-weight:700;">■ 보라</span> = 8월 출고 그룹 &nbsp;·&nbsp;
+    <span style="color:var(--sep);font-weight:700;">■ 청록</span> = 9월 출고 그룹
+  </div>
+
+</div>
+</body>
+</html>
